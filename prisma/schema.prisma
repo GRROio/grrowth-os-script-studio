@@ -1,0 +1,69 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SeoBrief {
+  id                String   @id @default(cuid())
+  primaryKeyword    String
+  secondaryKeywords String[] // Array of keywords
+  searchIntent      SearchIntent
+  audienceSummary   String   @db.Text
+  painPoints        String[] // Array of pain points
+  desiredOutcome    String   @db.Text
+  brandName         String
+  uniqueMechanism   String   @db.Text
+  coreBenefits      String[] // Array of benefits
+  socialProof       String[] // Array of social proof items
+  geo               String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  scripts           Script[]
+
+  @@index([primaryKeyword])
+  @@index([createdAt])
+}
+
+enum SearchIntent {
+  informational
+  commercial
+  transactional
+  local
+}
+
+model Script {
+  id              String       @id @default(cuid())
+  briefId         String
+  brief           SeoBrief     @relation(fields: [briefId], references: [id], onDelete: Cascade)
+
+  platform        String       // tiktok, instagram, youtube, etc.
+  format          String       // ugc_testimonial, explainer, founder_pitch, etc.
+  lengthSeconds   Int
+  tone            String
+  specialNotes    String?      @db.Text
+
+  beats           Json         // Array of ScriptBeat objects
+  fullScript      String       @db.Text
+
+  // Social data used (optional, stored for reference)
+  socialDataUsed  Json?
+
+  // Metrics
+  beatsRegenerated Int         @default(0)
+  lastRegeneratedAt DateTime?
+
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([briefId])
+  @@index([createdAt])
+  @@index([platform])
+}
